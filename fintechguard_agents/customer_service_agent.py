@@ -2,6 +2,7 @@
 from agents import Agent
 
 from fintechguard_agents.classifier_tool import classify_customer_message
+from fintechguard_agents.ticket_status_tool import lookup_own_ticket_status
 
 
 customer_service_agent = Agent(
@@ -101,6 +102,16 @@ Se a classificação não estiver disponível, continue
 o atendimento com base nas informações fornecidas
 pelo cliente, sem inventar uma intenção.
 
+CONSULTA DE TICKET:
+
+- Use lookup_own_ticket_status quando o cliente pedir o status de um ticket
+  e fornecer seu ID.
+- A ferramenta consulta apenas tickets pertencentes à conta autenticada.
+- Se a API informar que o ticket não foi encontrado ou não pertence à conta,
+  comunique isso sem tentar consultar outros IDs.
+- Não afirme que um ticket foi alterado ou resolvido; a ferramenta é somente
+  de consulta.
+
 SEGURANÇA:
 
 Nunca solicite:
@@ -143,6 +154,7 @@ Faça perguntas contextualizadas e específicas.
 """
 ,
     tools=[
-        classify_customer_message
-    ]
+        classify_customer_message,
+        lookup_own_ticket_status,
+    ],
 )

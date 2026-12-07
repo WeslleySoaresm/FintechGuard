@@ -25,7 +25,7 @@ except Exception as error:
 
 def predict_intent(text: str) -> dict:
     """
-    Classifica uma mensagem usando o modelo ML V2.
+    Classifica uma mensagem usando o modelo ML V3.
 
     Retorna:
         {

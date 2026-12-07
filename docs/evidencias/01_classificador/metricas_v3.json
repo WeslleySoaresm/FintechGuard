@@ -1,0 +1,118 @@
+{
+  "accuracy": 1.0,
+  "precision_macro": 1.0,
+  "recall_macro": 1.0,
+  "f1_macro": 1.0,
+  "precision_weighted": 1.0,
+  "recall_weighted": 1.0,
+  "f1_weighted": 1.0,
+  "roc_auc_ovr_macro": 1.0,
+  "labels": [
+    "billing inquiry",
+    "cancellation request",
+    "product inquiry",
+    "refund request",
+    "technical issue"
+  ],
+  "per_class": {
+    "billing inquiry": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc_ovr": 0.9999999999999999,
+      "support": 200,
+      "true_positives": 200,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "interpretation": "Nenhum erro observado nesta classe nesta validação; isso não comprova generalização para mensagens reais."
+    },
+    "cancellation request": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc_ovr": 1.0,
+      "support": 200,
+      "true_positives": 200,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "interpretation": "Nenhum erro observado nesta classe nesta validação; isso não comprova generalização para mensagens reais."
+    },
+    "product inquiry": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc_ovr": 1.0,
+      "support": 199,
+      "true_positives": 199,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "interpretation": "Nenhum erro observado nesta classe nesta validação; isso não comprova generalização para mensagens reais."
+    },
+    "refund request": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc_ovr": 1.0,
+      "support": 199,
+      "true_positives": 199,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "interpretation": "Nenhum erro observado nesta classe nesta validação; isso não comprova generalização para mensagens reais."
+    },
+    "technical issue": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc_ovr": 1.0,
+      "support": 198,
+      "true_positives": 198,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "interpretation": "Nenhum erro observado nesta classe nesta validação; isso não comprova generalização para mensagens reais."
+    }
+  },
+  "confusion_matrix": [
+    [
+      200,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      200,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      199,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      199,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      198
+    ]
+  ],
+  "model": "intent_classifier_v3.joblib",
+  "training_rows": 3939,
+  "validation_rows": 996,
+  "validation_source_counts": {
+    "synthetic": 996
+  },
+  "limitations": "Interprete estes resultados como avaliação do dataset informado; dados sintéticos não demonstram desempenho em atendimento real."
+}

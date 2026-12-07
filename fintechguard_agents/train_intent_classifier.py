@@ -21,6 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 TRAIN_PATH = BASE_DIR / "data" / "fintechguard_train.csv"
 VALIDATION_PATH = BASE_DIR / "data" / "fintechguard_validation.csv"
 
+# Script legado: este artefato sem versão não é o modelo carregado pela API.
 MODEL_PATH = BASE_DIR / "fintechguard_agents" / "intent_classifier.joblib"
 
 

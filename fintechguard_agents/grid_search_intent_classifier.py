@@ -1,4 +1,4 @@
-
+import json
 from pathlib import Path
 
 import joblib
@@ -17,6 +17,8 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
+
+from fintechguard_agents.evaluation import evaluate_multiclass_classifier
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -203,8 +205,13 @@ def main():
 
     best_model = grid_search.best_estimator_
 
-    # 9. Avaliação do modelo V2.
+    # 9. Avaliação do modelo V3, incluindo ROC-AUC e erros por classe.
     predictions = best_model.predict(X_validation)
+    detailed_metrics = evaluate_multiclass_classifier(
+        best_model,
+        X_validation,
+        y_validation.tolist(),
+    )
 
     tuned_accuracy = accuracy_score(y_validation, predictions)
     tuned_precision = precision_score(
@@ -261,6 +268,20 @@ def main():
     print(f"Precision Macro: {tuned_precision:.4f}")
     print(f"Recall Macro: {tuned_recall:.4f}")
     print(f"F1 Macro: {tuned_f1:.4f}")
+    print(
+        "ROC-AUC OVR Macro: "
+        f"{detailed_metrics['roc_auc_ovr_macro']:.4f}"
+    )
+
+    print("\n===== INTERPRETAÇÃO POR CLASSE =====")
+    for label, scores in detailed_metrics["per_class"].items():
+        print(
+            f"{label}: precision={scores['precision']:.4f}, "
+            f"recall={scores['recall']:.4f}, "
+            f"F1={scores['f1_score']:.4f}, "
+            f"ROC-AUC OVR={scores['roc_auc_ovr']:.4f}; "
+            f"{scores['interpretation']}"
+        )
 
     print("\n===== CLASSIFICATION REPORT =====")
     print(
@@ -285,6 +306,33 @@ def main():
         index=[f"Real: {label}" for label in labels],
         columns=[f"Previsto: {label}" for label in labels],
     ))
+
+    # Também persiste as métricas para que a avaliação possa ser auditada.
+    metrics_path = (
+        BASE_DIR
+        / "docs"
+        / "evidencias"
+        / "01_classificador"
+        / "metricas_v3.json"
+    )
+    detailed_metrics.update({
+        "model": MODEL_PATH.name,
+        "training_rows": len(X_train),
+        "validation_rows": len(X_validation),
+        "validation_source_counts": (
+            validation_df["source"].value_counts(dropna=False).to_dict()
+            if "source" in validation_df
+            else {"unknown": len(validation_df)}
+        ),
+        "limitations": (
+            "Dados sintéticos não demonstram desempenho em atendimento real."
+        ),
+    })
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    metrics_path.write_text(
+        json.dumps(detailed_metrics, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     # 12. Salvamento do modelo V3, sem sobrescrever versões anteriores.
     joblib.dump(best_model, MODEL_PATH)

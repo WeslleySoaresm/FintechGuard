@@ -1,48 +1,104 @@
 # FintechGuard
 
-API FastAPI de atendimento financeiro com autenticação, tickets e conversa com agente de IA. O projeto acadêmico também inclui análise exploratória do dataset de suporte, classificador de intenções e controles de segurança.
+API FastAPI de atendimento financeiro com autenticação, tickets e agente de
+IA. O projeto também reúne análise exploratória, classificador de intenções,
+testes automatizados e documentação de segurança.
+
+## Navegação
+
+### Guias README do repositório
+
+| Guia | Conteúdo |
+|---|---|
+| [Guia completo de execução](docs/guia_execucao.md) | Pré-requisitos, configuração, execução Docker/local, testes e agente TP5. |
+| [Índice de evidências](docs/evidencias/README.md) | EDA, classificação, segurança, arquitetura e testes. |
+| [Evidências TP5](docs/evidencias/tp5/README.md) | Evidências separadas de memória, ferramenta tipada e comportamento do agente. |
+| [Pentest](Pentest/README.md) | Estado das verificações, limites das evidências e hipóteses para a próxima etapa. |
+| [JWT — algorithm confusion](Pentest/README_JWT/README_ATK_ALGORITHM_CONFUSION.md) | Registro do teste de confusão de algoritmo JWT. |
+| [JWT — HS256](Pentest/README_JWT/README_ATK_HS256_CRACK.md) | Avaliação documentada da resistência da chave HS256. |
+| [JWT — algoritmo none](Pentest/README_JWT/README_ATK_JWT_NONE.md) | Registro da verificação de aceitação de token sem assinatura. |
+| [Alembic](alembic/README) | Informação básica da configuração de migrações. |
+
+### Relatórios
+
+- [Relatório técnico completo do TP5](docs/relatorios/relatorio_tp5.md)
+- [Relatório consolidado do projeto](docs/relatorios/relatorio_projeto.md)
+
+### Documentação acadêmica e técnica
+
+- [Formalização da classificação TP3](docs/tp3_formalizacao_classificacao.md)
+- [Taxonomia dos dados](docs/data_taxonomy.md)
+- [Planejamento TP2](docs/t2_planejamento.md)
+- [Análise CIA](docs/CIA_FINTECHGUARD.md)
+- [Evidências e escopo dos testes automatizados](docs/evidencias/testes.md)
 
 ## Começar
 
-Requisitos: Python 3.11+ e Docker Compose (a configuração do projeto usa API e Redis).
+Para obter os pré-requisitos, configurar segredos, iniciar com Docker ou
+executar localmente, consulte o [guia completo de execução](docs/guia_execucao.md).
+O projeto recomenda Docker Compose para iniciar a API e o Redis.
 
 ```bash
 cp .env.example .env
-docker compose up --build
+# Preencha SECRET_KEY e SESSION_SECRET em .env antes de iniciar.
+docker compose up --build -d
 ```
 
-A API local fica em `http://localhost:8000`; a documentação OpenAPI fica em `/docs`. Para testes locais: `pip install -r requirements.txt` e `pytest -q`.
+A API fica em `http://localhost:8000`; a documentação OpenAPI fica em `/docs`.
+Para instalar dependências e executar os testes localmente:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
 
 ## Recursos principais
 
-- `POST /auth/token`: autenticação e rate limit.
-- `GET/POST /tickets`: consulta e gestão dos tickets do usuário autenticado.
-- `POST /agent`: conversa autenticada, opcionalmente associada a um ticket próprio.
+- `POST /auth/token`: autenticação JWT e rate limit.
+- `GET/POST /tickets`: consulta e gestão de tickets do usuário autenticado.
+- `POST /agent`: conversa autenticada, opcionalmente associada a um ticket
+  próprio.
 - `GET /agent/conversations`: lista paginada do histórico do usuário.
-- `GET /agent/conversations/{conversation_id}`: abre mensagens de uma conversa própria.
+- `GET /agent/conversations/{conversation_id}`: abre mensagens de uma conversa
+  própria.
+- `POST /classify/`: classificação autenticada de intenção.
 
-As rotas de histórico e a ligação da conversa a tickets validam a identidade do usuário. O backend rejeita IDs de ticket e conversas que não pertencem ao usuário.
+As rotas de histórico e associação validam a identidade do usuário. A API
+rejeita IDs de tickets e conversas que não pertencem à conta autenticada.
 
-## Documentação e evidências
+## Classificador e agente
 
-- [Índice de evidências](docs/evidencias/README.md) — EDA, auditoria ZAP, testes, treinamento e diagrama.
-- [Formalização da classificação TP3](docs/tp3_formalizacao_classificacao.md).
-- [Taxonomia dos dados](docs/data_taxonomy.md).
-- [Planejamento TP2](docs/t2_planejamento.md).
-- [Modelo CIA](docs/CIA_FINTECHGUARD.md).
-- [Evidências e escopo dos testes](docs/evidencias/testes.md).
-- [Pentest na equipe adiversaria](Pentest).
+O modelo de classificação ativo é V3. Consulte o
+[relatório de evidências e métricas](docs/evidencias/README.md) para resultados,
+interpretação por classe e limitações dos dados sintéticos.
 
-O export de alertas do OWASP ZAP ainda não está no repositório; o CSV de proxy disponível é somente histórico de requisições. Consulte o [índice de evidências](docs/evidencias/README.md) para o estado e os limites dos artefatos.
+O agente TP5 possui memória SQLite entre execuções no script de demonstração.
+As instruções de uso estão em [Evidências TP5](docs/evidencias/tp5/README.md);
+use mensagens fictícias e nunca coloque credenciais no histórico ou nas
+capturas.
+
+## Pentest e limites das evidências
+
+Os relatórios registram verificações de reconhecimento, autenticação,
+autorização, injeção, validação de entradas e segurança HTTP. Alguns cenários
+continuam pendentes, e resultados negativos valem somente para os casos
+efetivamente executados. O export completo de alertas do OWASP ZAP não está no
+repositório; o CSV disponível é histórico de requisições, não a lista de
+findings.
+
+Consulte o [guia de Pentest](Pentest/README.md) antes de interpretar os
+resultados. Não execute testes contra sistemas fora do escopo autorizado.
 
 ## Estrutura
 
 ```text
 router/                 Rotas FastAPI
 models/                 Modelos SQLModel
-fintechguard_agents/    Agentes e classificador
+fintechguard_agents/    Agentes, ferramentas e classificador
 static/ templates/      Interface web
 tests/                  Testes automatizados
-docs/evidencias/        Evidências e relatórios consolidados
-data/                   Dados usados no projeto
+docs/evidencias/        Evidências organizadas
+docs/relatorios/        Relatórios TP5 e do projeto
+data/                   Dados e armazenamento local
+Pentest/                Relatórios e evidências de segurança
 ```
