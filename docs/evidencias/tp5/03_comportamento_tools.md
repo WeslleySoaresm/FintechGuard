@@ -1,0 +1,63 @@
+# Evidência 03 — `tool_use_behavior` e `tool_choice`
+
+## Configurações implementadas
+
+As configurações de demonstração estão em `fintechguard_agents/agent_modes.py`;
+o script executável é `scripts/run_agent_behavior_demo.py`.
+
+### A. Parar após a primeira ferramenta
+
+`classification_stop_agent` tem somente a ferramenta
+`classify_customer_message` e define:
+
+```python
+tool_use_behavior="stop_on_first_tool"
+```
+
+Após executar a ferramenta, o Runner encerra o ciclo sem uma nova chamada ao
+modelo para redigir uma resposta adicional. A configuração controla o que
+acontece **depois** da ferramenta; não obriga, por si só, o modelo a selecioná-la.
+
+Execução:
+
+```bash
+python3 scripts/run_agent_behavior_demo.py stop-on-first-tool \
+  --message "Classifique: fui cobrado duas vezes na fatura."
+```
+
+### B. Forçar a ferramenta de status
+
+`forced_ticket_status_agent` define `ModelSettings(tool_choice="required")` e
+expõe somente `lookup_own_ticket_status`. Assim, a ferramenta disponível é
+obrigatória para a execução.
+
+A versão 0.24.0 do SDK tipa `tool_choice` como `auto`, `required` ou `none`; ela
+não aceita um objeto com o nome da função nesse campo. Para respeitar a API
+tipada sem contornar o SDK, a demonstração combina `required` com uma lista que
+contém apenas a ferramenta de consulta de status.
+
+Execução com ID de ticket pertencente à conta configurada:
+
+```bash
+python3 scripts/run_agent_behavior_demo.py force-ticket-status \
+  --message "Consulte o status do meu ticket 23."
+```
+
+Este agente mantém o comportamento padrão `run_llm_again`: `tool_choice` força
+a seleção da ferramenta, mas não encerra o ciclo depois dela. A execução pode
+continuar para o modelo compor uma resposta.
+
+## Comparação com o agente normal
+
+| Configuração | Escolha da ferramenta | Depois do retorno da ferramenta |
+|---|---|---|
+| Agente normal | `tool_choice` padrão (`auto`); a ferramenta é opcional segundo o contexto e as instruções. | `run_llm_again`: o modelo pode processar o resultado e responder. |
+| Classificação com parada | Ferramenta disponível e instruções para classificar; a seleção não é forçada por `tool_choice`. | `stop_on_first_tool`: encerra após a primeira ferramenta executada. |
+| Status forçado | `required`; como só há uma ferramenta disponível, força `lookup_own_ticket_status`. | `run_llm_again`: o modelo pode continuar após a chamada. |
+
+`tests/test_tp5_agent.py` valida essas configurações sem chamar um provedor de
+modelo. A saída do script lista os itens da execução para facilitar a captura
+das diferenças durante uma demonstração ao vivo.
+
+**Execuções ao vivo:** pendentes de `OPENAI_API_KEY`; o modo de status também
+requer a API local e credenciais de uma conta de teste.

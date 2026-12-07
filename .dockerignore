@@ -1,24 +1,20 @@
-cat > .dockerignore <<'EOF'
-# Credenciais e variáveis de ambiente
+# Credentials and local environment files
 .env
 .env.*
 !.env.example
 
-# Ambientes Python
+# Python environments and generated files
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 
-# Git
+# Git and operating system files
 .git/
 .gitignore
-
-# Sistema operacional
 .DS_Store
 
-# Bancos e backups locais
+# Local databases and backups
 *.db
 *.sqlite
 *.sqlite3
-EOF
