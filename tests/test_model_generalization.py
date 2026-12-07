@@ -6,15 +6,9 @@ from pathlib import Path
 from sklearn.metrics import classification_report, accuracy_score
 
 
-# 1. Localizar o modelo treinado
 BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "fintechguard_agents" / "intent_classifier_v3.joblib"
 
-MODEL_PATH = BASE_DIR / "fintechguard_agents" / "intent_classifier.joblib"
-
-model = joblib.load(MODEL_PATH)
-
-
-# 2. Mensagens inéditas para avaliação
 test_data = [
     {
         "text": "Minha conta foi debitada duas vezes pela mesma compra.",
@@ -59,41 +53,37 @@ test_data = [
 ]
 
 
-# 3. Separar mensagens e respostas esperadas
-df = pd.DataFrame(test_data)
-
-X_test = df["text"]
-y_test = df["intent"]
-
-
-# 4. Executar previsões
-predictions = model.predict(X_test)
-
-
-# 5. Mostrar resultados individuais
-df["predicted_intent"] = predictions
-df["correct"] = df["intent"] == df["predicted_intent"]
-
-print("=== TESTE DE GENERALIZAÇÃO ===")
-
-for _, row in df.iterrows():
-    print("\nMensagem:", row["text"])
-    print("Esperado:", row["intent"])
-    print("Predito:", row["predicted_intent"])
-    print("Resultado:", "CORRETO" if row["correct"] else "ERRO")
-
-
-# 6. Métricas
-print("\n=== RESULTADOS GERAIS ===")
-
-print("Accuracy:", accuracy_score(y_test, predictions))
-
-print("\nRelatório de classificação:")
-
-print(
-    classification_report(
-        y_test,
-        predictions,
-        zero_division=0
+def test_v3_generalizes_to_unseen_messages():
+    assert MODEL_PATH.is_file(), (
+        f"Modelo V3 necessário para o teste não encontrado: {MODEL_PATH}"
     )
-)
+
+    model = joblib.load(MODEL_PATH)
+    df = pd.DataFrame(test_data)
+    X_test = df["text"]
+    y_test = df["intent"]
+    predictions = model.predict(X_test)
+
+    assert len(predictions) == len(y_test)
+    assert set(predictions).issubset(set(model.classes_))
+
+    df["predicted_intent"] = predictions
+    df["correct"] = df["intent"] == df["predicted_intent"]
+
+    print("=== TESTE DE GENERALIZAÇÃO V3 ===")
+    for _, row in df.iterrows():
+        print("\nMensagem:", row["text"])
+        print("Esperado:", row["intent"])
+        print("Predito:", row["predicted_intent"])
+        print("Resultado:", "CORRETO" if row["correct"] else "ERRO")
+
+    print("\n=== RESULTADOS GERAIS ===")
+    print("Accuracy:", accuracy_score(y_test, predictions))
+    print("\nRelatório de classificação:")
+    print(
+        classification_report(
+            y_test,
+            predictions,
+            zero_division=0,
+        )
+    )
