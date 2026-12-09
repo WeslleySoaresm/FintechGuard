@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -15,6 +16,7 @@ from fintechguard_agents.ticket_status_tool import (
     fetch_own_ticket_status,
     lookup_own_ticket_status,
 )
+from fintechguard_agents.run_customer_service import run_conversation
 
 
 def test_sqlite_session_persists_items_after_reopen(tmp_path):
@@ -46,6 +48,31 @@ def test_sqlite_session_persists_items_after_reopen(tmp_path):
         ]
 
     asyncio.run(verify_session_reopen())
+
+
+def test_customer_service_reuses_persisted_session_between_runs(tmp_path, monkeypatch):
+    seen_history = []
+
+    async def fake_run(agent, *, input, session):
+        assert agent is customer_service_agent
+        seen_history.append(await session.get_items())
+        await session.add_items([
+            {"role": "user", "content": input},
+            {"role": "assistant", "content": "Resposta de teste"},
+        ])
+        return SimpleNamespace(final_output="Resposta de teste")
+
+    monkeypatch.setattr("fintechguard_agents.run_customer_service.Runner.run", fake_run)
+    db_path = tmp_path / "sessions.sqlite3"
+
+    asyncio.run(run_conversation("demo", db_path, "Meu apelido é Ana."))
+    asyncio.run(run_conversation("demo", db_path, "Qual é meu apelido?"))
+
+    assert seen_history[0] == []
+    assert [item["content"] for item in seen_history[1]] == [
+        "Meu apelido é Ana.",
+        "Resposta de teste",
+    ]
 
 
 def test_ticket_status_tool_exposes_strict_pydantic_input():
