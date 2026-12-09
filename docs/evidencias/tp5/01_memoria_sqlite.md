@@ -46,8 +46,15 @@ O programa imprime o ID e o caminho do banco nas duas execuções. Use um
 cria uma sessão, persiste mensagens, fecha o objeto, abre uma nova sessão com o
 mesmo ID e comprova a recuperação dos itens.
 
-**Resultado:** passou na execução de `tests/test_tp5_agent.py` (4 testes) e na
-suíte combinada (46 testes).
+`tests/test_tp5_agent.py::test_customer_service_reuses_persisted_session_between_runs`
+também verifica a passagem da sessão pelo fluxo do agente em duas execuções,
+com o `Runner` simulado e sem chamadas a modelos externos.
+
+Execute os testes com:
+
+```bash
+python3 -m pytest -q tests/test_tp5_agent.py
+```
 
 ## Limitações e cuidados
 
