@@ -19,9 +19,13 @@ python3 -m pytest -q tests/test_tp5_agent.py tests/test_agent.py \
 ```
 
 Os avisos são de depreciação emitidos pelo Starlette/Pydantic; não houve falha
-nessa execução. A suíte testa a persistência do `SQLiteSession`, o schema
-Pydantic, a chamada HTTP simulada da ferramenta e as configurações dos agentes.
-Não substitui a demonstração com o provedor de modelo e a API FastAPI ativos.
+nessa execução histórica. Além desses testes, foi incluída uma integração com
+FastAPI em processo e JWT real, com Redis simulado; consulte a
+[Evidência 02](02_ferramenta_tipada.md). Nenhum desses testes substitui a
+demonstração com o provedor de modelo e a API FastAPI ativos.
+
+Na reexecução da mesma suíte em 16/12/2026, após a inclusão dos novos testes,
+o resultado foi **51 testes aprovados e 76 avisos**.
 
 ## Como coletar a demonstração ao vivo
 

@@ -71,7 +71,9 @@ A versão 0.24.0 do SDK aceita em `tool_choice` os valores tipados `auto`,
 `required` e `none`; não aceita um objeto com o nome da função nesse campo. A
 combinação de `required` com uma única ferramenta exposta preserva a API
 tipada e força essa ferramenta. O script
-`scripts/run_agent_behavior_demo.py` mostra os itens retornados pelo Runner.
+`scripts/run_agent_behavior_demo.py` permite comparar os três modos e mostra
+os tipos de itens retornados pelo Runner e os nomes das ferramentas quando
+disponíveis.
 As diferenças e os comandos estão em
 [Evidência 03](../evidencias/tp5/03_comportamento_tools.md).
 
@@ -104,11 +106,14 @@ falha. A cobertura inclui persistência do `SQLiteSession` após reabertura,
 schema Pydantic, chamada HTTP autenticada simulada e configurações
 `tool_use_behavior`/`tool_choice`.
 
-O transporte da ferramenta foi simulado com `httpx.MockTransport`; isso
-comprova o formato da chamada e o tratamento da resposta, mas não equivale a
-uma chamada de integração à API em execução. As demonstrações ao vivo exigem
-`OPENAI_API_KEY` e, para a ferramenta de ticket, a API local com credenciais e
-um ticket de teste pertencente à conta.
+Na execução histórica acima, o transporte da ferramenta foi simulado com
+`httpx.MockTransport`. Foi posteriormente adicionado um teste de integração
+com FastAPI em processo, SQLite de teste e JWT real, incluindo acesso ao
+próprio ticket e rejeição de ticket alheio. Nesse teste, o Redis é simulado e
+não há chamada ao modelo nem servidor HTTP de rede. As demonstrações ao vivo
+exigem `OPENAI_API_KEY`, API local, Redis, credenciais e ticket de teste.
+Na reexecução dessa mesma suíte em 16/12/2026, após os novos testes, o resultado
+foi de **51 testes aprovados e 76 avisos**.
 
 ### Pentest adversarial
 
@@ -130,10 +135,54 @@ revisão visual para garantir que capturas não exponham tokens ou credenciais.
 2. Execute o primeiro comando da Evidência 01 com um texto fictício.
 3. Encerre o processo e repita o comando em uma nova execução com o mesmo
    `--session-id`; peça ao agente para recordar o contexto fictício.
-4. Execute os dois modos de `scripts/run_agent_behavior_demo.py`, usando um
+4. Execute os três modos de `scripts/run_agent_behavior_demo.py`, usando um
    ticket de teste próprio no modo de status.
 5. Capture as saídas sem exibir credenciais, tokens ou dados de clientes.
 
 **Estado final:** implementação e testes locais concluídos; capturas de
 demonstração com o provedor de modelo e a API real de desenvolvimento ainda
 devem ser anexadas.
+
+## 8. Lições aprendidas e melhorias de processo
+
+- **Persistência não comprova diálogo real:** os testes locais verificam a
+  reabertura da sessão, mas a recuperação do contexto pelo modelo precisa ser
+  demonstrada após reiniciar o processo. Em próximas entregas, coletar essa
+  evidência de ponta a ponta durante a implementação, não apenas ao final.
+- **Mocks têm limites:** simulações ajudam a testar contratos e falhas; a
+  integração em processo acrescenta a validação de JWT, autorização e rotas,
+  mas não substitui Redis, servidor e provedor reais. Planejar ambas as
+  camadas de teste desde o início.
+- **Autenticação e autorização são controles distintos:** verificar a
+  identidade por JWT não é suficiente; a consulta do ticket também precisa
+  conferir a propriedade. Incluir testes de recursos próprios e alheios em
+  cada nova rota protegida.
+- **Um alerta não é automaticamente uma exploração:** a análise do relatório
+  recebido identificou uma CSP permissiva e uma falha observada no fluxo de
+  sessão administrativa, mas não comprovou XSS nem a causa da falha de
+  upload. Reproduzir cada caso antes de classificá-lo e validar a correção.
+- **Escopo e autorização vêm antes de testes ativos:** reconhecer endpoints
+  e inspecionar código não comprovam que ataques tenham sido executados.
+  Definir por escrito ferramentas, alvo e limites antes da avaliação e
+  registrar resultados e lacunas enquanto o trabalho acontece.
+
+Estas lições são baseadas nas evidências disponíveis; devem ser complementadas
+com os resultados do pentest da EcomShield quando ele for autorizado e
+executado. Não substituem o relatório do alvo adversário.
+
+## 9. Pendências para a entrega
+
+- 🔴 Gravar a retomada do agente após reiniciar o processo, usando o mesmo ID
+  de sessão e dados fictícios.
+- 🔴 Demonstrar classificação, resposta e chamada de ferramenta pelo agente,
+  integradas à API e ao provedor reais, e comparar os três modos.
+- 🔴 Obter autorização escrita específica para os testes ativos na EcomShield,
+  incluindo ferramentas, endpoints, limites e período.
+- 🔴 Executar os testes exigidos e autorizados, incluindo SQLmap, injeções,
+  XSS e SSRF/XXE quando houver superfície aplicável, com evidências sanitizadas.
+- 🔴 Produzir o relatório do pentest da EcomShield, com resultados, limitações,
+  evidências e, para cada achado confirmado, PoC, CVSS e mitigação.
+- 🔴 Complementar as lições com os resultados do pentest e revisar o
+  documento de resposta ao colega após eventuais reproduções.
+- 🔴 Revisar e gerar o PDF correto do TP5; o PDF enviado não foi verificado
+  nesta atualização.

@@ -166,19 +166,23 @@ python -m fintechguard_agents.run_customer_service --session-id tp5-interativa
 ### Demonstrar controle de ferramentas
 
 ```bash
+python scripts/run_agent_behavior_demo.py normal \
+  --message "Classifique: fui cobrado duas vezes na fatura."
+
 python scripts/run_agent_behavior_demo.py stop-on-first-tool \
-  --message "Classifique esta mensagem fictícia: preciso acompanhar meu atendimento."
+  --message "Classifique: fui cobrado duas vezes na fatura."
 
 python scripts/run_agent_behavior_demo.py force-ticket-status \
   --message "Consulte o ticket fictício de número 1."
 ```
 
-O primeiro modo encerra o ciclo ao executar a ferramenta de classificação. O
-segundo exige o uso da ferramenta de status de ticket, que depende de um
-usuário autenticável e de um ID de ticket válido no banco. A configuração
-`tool_choice` força a escolha entre as ferramentas disponibilizadas ao agente;
-consulte [as evidências do TP5](evidencias/tp5/README.md) para a descrição e os
-resultados esperados.
+O modo normal permite que o agente escolha uma ferramenta. O segundo encerra
+o ciclo após executar a primeira ferramenta, caso ela seja escolhida. O
+terceiro exige o uso da ferramenta de status de ticket; substitua o ID pelo
+de um ticket fictício pertencente à conta. Ambas as ferramentas chamam a API
+autenticada e precisam de API, Redis e conta de teste. A saída lista os tipos
+de itens e, quando informado pelo SDK, o nome da ferramenta. Compare os três
+resultados observados seguindo as [evidências do TP5](evidencias/tp5/README.md).
 
 ## Testes automatizados
 
