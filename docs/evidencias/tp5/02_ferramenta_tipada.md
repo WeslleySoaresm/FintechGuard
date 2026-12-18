@@ -33,7 +33,14 @@ O schema produzido pelo SDK para a entrada contém um objeto `request` com
 - transformação da resposta da API nos campos permitidos de saída.
 
 **Resultado:** 4 testes TP5 passaram; na suíte combinada com os testes do agente,
-classificador e segurança, 46 passaram.
+classificador e segurança, 46 passaram naquela execução.
+
+Uma validação posterior adicionou um teste com a aplicação FastAPI em processo,
+SQLite de teste, autenticação e JWT reais. A ferramenta consulta um ticket da
+própria conta e recebe rejeição ao consultar um ticket de outra conta. O
+transporte usa `httpx.ASGITransport`, e a limitação de tentativas do Redis é
+simulada: não há servidor HTTP nem Redis reais nesse teste. O teste também não
+chama o modelo nem demonstra a seleção da ferramenta pelo agente.
 
 ## Configuração para teste local real
 

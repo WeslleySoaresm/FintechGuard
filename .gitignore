@@ -10,7 +10,9 @@ __pycache__/
 # C extensions
 *.so
 
-# Distribution / packaging
+# Distribution / 
+fintechguard_render_backup.dump
+dump.rdb
 .Python
 build/
 develop-eggs/
