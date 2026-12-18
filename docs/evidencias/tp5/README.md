@@ -15,12 +15,12 @@ Com as dependências do projeto instaladas, a suíte focada foi executada:
 ```text
 python3 -m pytest -q tests/test_tp5_agent.py tests/test_agent.py \
   tests/test_classifier_api.py tests/test_security.py
-46 passed, 72 warnings
+47 passed
 ```
 
-Os avisos são de depreciação emitidos pelo Starlette/Pydantic; não houve falha
-nessa execução. A suíte testa a persistência do `SQLiteSession`, o schema
-Pydantic, a chamada HTTP simulada da ferramenta e as configurações dos agentes.
+A execução atual registrou 47 testes aprovados, sem falhas. A suíte testa
+a persistência do SQLiteSession, o schema Pydantic, a chamada HTTP simulada
+da ferramenta e as configurações dos agentes.
 Não substitui a demonstração com o provedor de modelo e a API FastAPI ativos.
 
 ## Como coletar a demonstração ao vivo

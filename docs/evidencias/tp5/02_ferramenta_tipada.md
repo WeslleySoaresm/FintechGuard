@@ -33,7 +33,7 @@ O schema produzido pelo SDK para a entrada contém um objeto `request` com
 - transformação da resposta da API nos campos permitidos de saída.
 
 **Resultado:** 4 testes TP5 passaram; na suíte combinada com os testes do agente,
-classificador e segurança, 46 passaram.
+classificador e segurança, 47 passaram.
 
 ## Configuração para teste local real
 

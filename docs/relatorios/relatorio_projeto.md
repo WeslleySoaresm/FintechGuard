@@ -118,9 +118,17 @@ comprometimento.
 
 Os testes automatizados existentes cobrem contratos da API, autenticação,
 isolamento por usuário, fluxo de agente, histórico de conversa e classificação.
-Na validação TP5 executada, 46 testes relevantes passaram. A resposta do
-provedor de modelo é simulada em parte da suíte; esses testes confirmam lógica
-local, não uma integração completa com o serviço externo.
+
+Na execução da suíte focada na validação TP5, que reúne testes
+do agente, classificador, segurança e funcionalidades relacionadas,
+47 testes passaram, sem falhas.
+
+Na execução completa da suíte automatizada (`python -m pytest -q`),
+88 testes passaram, sem falhas. Esse resultado inclui os testes
+da suíte focada e os demais testes automatizados do projeto.
+
+A resposta do provedor de modelo é simulada em parte da suíte; esses testes
+confirmam lógica local, não uma integração completa com o serviço externo.
 
 O diretório `Pentest/` contém escopo/termo de autorização e relatórios
 relacionados a reconhecimento, autenticação, autorização, injection,
@@ -141,7 +149,6 @@ limitações:
 O estado detalhado e as hipóteses de segurança estão em
 [Pentest/README.md](../../Pentest/README.md). Resultado negativo só deve ser
 reportado para cenário efetivamente executado, com evidência reproduzível.
-
 ## 6. Execução e configuração
 
 O projeto oferece Docker Compose para a API e Redis. A aplicação local fica

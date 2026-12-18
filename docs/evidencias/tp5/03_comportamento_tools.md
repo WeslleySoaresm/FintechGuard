@@ -31,10 +31,11 @@ python3 scripts/run_agent_behavior_demo.py stop-on-first-tool \
 expõe somente `lookup_own_ticket_status`. Assim, a ferramenta disponível é
 obrigatória para a execução.
 
-A versão 0.24.0 do SDK tipa `tool_choice` como `auto`, `required` ou `none`; ela
-não aceita um objeto com o nome da função nesse campo. Para respeitar a API
-tipada sem contornar o SDK, a demonstração combina `required` com uma lista que
-contém apenas a ferramenta de consulta de status.
+A demonstração utiliza `tool_choice="required"` e disponibiliza
+exclusivamente `lookup_own_ticket_status`. Dessa forma, o modelo é
+obrigado a selecionar uma ferramenta e não há outra ferramenta disponível
+para selecionar. Essa configuração força a consulta de status sem depender
+da escolha espontânea do modelo.
 
 Execução com ID de ticket pertencente à conta configurada:
 
