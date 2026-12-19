@@ -32,8 +32,16 @@ O schema produzido pelo SDK para a entrada contém um objeto `request` com
   `httpx.MockTransport`;
 - transformação da resposta da API nos campos permitidos de saída.
 
-**Resultado:** 4 testes TP5 passaram; na suíte combinada com os testes do agente,
-classificador e segurança, 47 passaram.
+**Resultado:** 4 testes TP5 passaram; em execuções anteriores da suíte
+combinada com os testes do agente, classificador e segurança, foram
+registrados 46 e 47 testes aprovados.
+
+Uma validação posterior adicionou um teste com a aplicação FastAPI em processo,
+SQLite de teste, autenticação e JWT reais. A ferramenta consulta um ticket da
+própria conta e recebe rejeição ao consultar um ticket de outra conta. O
+transporte usa `httpx.ASGITransport`, e a limitação de tentativas do Redis é
+simulada: não há servidor HTTP nem Redis reais nesse teste. O teste também não
+chama o modelo nem demonstra a seleção da ferramenta pelo agente.
 
 ## Configuração para teste local real
 
@@ -46,6 +54,5 @@ FINTECHGUARD_API_PASSWORD=<senha de teste>
 Inicie a API, autentique com uma conta fictícia e use somente o ID de um ticket
 pertencente a essa conta. Não inclua as credenciais ou o token JWT em capturas.
 
-**Captura ao vivo contra FastAPI:** pendente. O teste automatizado utiliza
-transporte HTTP simulado e não afirma que a API local foi chamada durante a
-validação.
+**Captura ao vivo contra FastAPI:** pendente. Os testes automatizados usam
+transporte simulado ou a aplicação em processo, sem servidor HTTP real.

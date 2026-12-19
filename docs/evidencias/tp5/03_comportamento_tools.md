@@ -5,6 +5,16 @@
 As configurações de demonstração estão em `fintechguard_agents/agent_modes.py`;
 o script executável é `scripts/run_agent_behavior_demo.py`.
 
+### Padrão — agente normal
+
+```bash
+python3 scripts/run_agent_behavior_demo.py normal \
+  --message "Classifique: fui cobrado duas vezes na fatura."
+```
+
+O agente decide se chama uma ferramenta. Quando há chamada, o comportamento
+padrão permite ao modelo processar o resultado e formular uma resposta.
+
 ### A. Parar após a primeira ferramenta
 
 `classification_stop_agent` tem somente a ferramenta
@@ -57,8 +67,17 @@ continuar para o modelo compor uma resposta.
 | Status forçado | `required`; como só há uma ferramenta disponível, força `lookup_own_ticket_status`. | `run_llm_again`: o modelo pode continuar após a chamada. |
 
 `tests/test_tp5_agent.py` valida essas configurações sem chamar um provedor de
-modelo. A saída do script lista os itens da execução para facilitar a captura
-das diferenças durante uma demonstração ao vivo.
+modelo. A saída do script mostra o agente, os modos configurados e a sequência
+dos tipos de itens, incluindo o nome da ferramenta quando fornecido pelo SDK.
+Ela não imprime os argumentos ou o retorno intermediário das ferramentas; a
+resposta final é exibida. Não é uma transcrição completa das requisições HTTP.
+
+Para a evidência, execute os três comandos e registre a sequência e a resposta
+efetivamente observadas. As ferramentas de classificação e ticket consultam a
+API autenticada, portanto exigem API, Redis e conta de teste configurados. Os
+agentes especiais têm ferramentas e instruções diferentes: não atribua toda
+diferença de saída apenas às configurações de comportamento. Use somente dados
+fictícios e revise a saída antes de capturá-la.
 
 **Execuções ao vivo:** pendentes de `OPENAI_API_KEY`; o modo de status também
 requer a API local e credenciais de uma conta de teste.
