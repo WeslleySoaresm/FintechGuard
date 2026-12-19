@@ -67,10 +67,12 @@ Foram preparados dois agentes de demonstração em
    somente `lookup_own_ticket_status`. Assim, o uso da ferramenta específica é
    obrigatório neste agente de demonstração.
 
-A versão 0.24.0 do SDK aceita em `tool_choice` os valores tipados `auto`,
-`required` e `none`; não aceita um objeto com o nome da função nesse campo. A
-combinação de `required` com uma única ferramenta exposta preserva a API
-tipada e força essa ferramenta. O script
+A combinação de `tool_choice="required"` com uma única ferramenta exposta
+força a seleção de `lookup_own_ticket_status`. O agente mantém
+`run_llm_again`, permitindo que o modelo processe o resultado da ferramenta
+e componha uma resposta. A versão 0.24.0 do SDK aceita em `tool_choice` os
+valores tipados `auto`, `required` e `none`; não aceita um objeto com o nome
+da função nesse campo. O script
 `scripts/run_agent_behavior_demo.py` permite comparar os três modos e mostra
 os tipos de itens retornados pelo Runner e os nomes das ferramentas quando
 disponíveis.
@@ -94,15 +96,16 @@ As diferenças e os comandos estão em
 
 ### Testes automatizados
 
-Com `openai-agents==0.24.0` instalado, foi executado:
+Com `openai-agents==0.27.0` e `openai==3.68.0` instalados no ambiente
+Python 3.13.17, foi executado:
 
 ```bash
 python3 -m pytest -q tests/test_tp5_agent.py tests/test_agent.py \
   tests/test_classifier_api.py tests/test_security.py
 ```
+**Resultado observado:** 47 testes passaram, sem falhas.
 
-**Resultado observado:** 46 passaram, 72 avisos de depreciação e nenhuma
-falha. A cobertura inclui persistência do `SQLiteSession` após reabertura,
+A cobertura inclui persistência do `SQLiteSession` após reabertura,
 schema Pydantic, chamada HTTP autenticada simulada e configurações
 `tool_use_behavior`/`tool_choice`.
 

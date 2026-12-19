@@ -1,8 +1,13 @@
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
+
+
+def utc_now():
+    """Retorna a data e hora UTC sem fuso, preservando a compatibilidade atual."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class User(SQLModel, table=True):
@@ -13,8 +18,7 @@ class User(SQLModel, table=True):
     email: str = Field(max_length=255, index=True, unique=True)
     password_hash: str = Field(max_length=255)
     role: str = Field(default="CUSTOMER", max_length=50)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
+    created_at: datetime = Field(default_factory=utc_now)
     tickets: List["Ticket"] = Relationship(back_populates="user")
     conversations: List["Conversation"] = Relationship(
         back_populates="user"
@@ -58,7 +62,7 @@ class Ticket(SQLModel, table=True):
         le=5.0
     )
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now)
 
     user: Optional[User] = Relationship(back_populates="tickets")
 
@@ -80,8 +84,7 @@ class Conversation(SQLModel, table=True):
         index=True
     )
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
+    created_at: datetime = Field(default_factory=utc_now)
     user: Optional[User] = Relationship(back_populates="conversations")
 
     ticket: Optional[Ticket] = Relationship(
@@ -113,7 +116,7 @@ class ConversationMessage(SQLModel, table=True):
 
     message: str
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now)
 
     conversation: Optional[Conversation] = Relationship(
         back_populates="messages"
