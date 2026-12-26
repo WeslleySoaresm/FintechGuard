@@ -14,6 +14,258 @@ let selectedTicketId = null;
 let currentPage = 1;
 let pageSize = 20;
 
+/*
+ * MODO DEMONSTRATIVO
+ *
+ * Os valores financeiros abaixo são mockados e não representam movimentações,
+ * saldos ou limites reais. Para implementar no backend, crie endpoints como:
+ *
+ * - GET /api/account/overview
+ * - GET /api/account/transactions?type=all
+ * - GET/PATCH /api/account/cards/current
+ * - GET /api/account/security
+ * - POST /api/account/transfers, /payments e /deposits
+ *
+ * Depois substitua `PLATFORM_MOCK_DATA` e a leitura do localStorage por chamadas
+ * autenticadas via `fetch()`, usando `getAuthHeaders()` e tratando 401, 403,
+ * 422 e falhas de rede antes de renderizar os dados.
+ */
+const PLATFORM_MOCK_DATA = Object.freeze({
+    balance: 24780.50,
+    monthlyChange: 12.8,
+    chart: [24, 39, 34, 58, 49, 77, 96],
+    card: {
+        number: "4558 2019 8842 7721",
+        holder: "SEU NOME",
+        expiry: "12/30"
+    },
+    securityScore: 92,
+    transactions: [
+        { description: "Transferência recebida", date: "Hoje, 10:24", value: 1280, type: "income" },
+        { description: "Mercado Central", date: "Ontem, 18:42", value: -186.42, type: "expense" },
+        { description: "Assinatura digital", date: "24 dez, 08:00", value: -49.90, type: "expense" }
+    ]
+});
+
+function formatMockCurrency(value) {
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    }).format(value);
+}
+
+/* =========================================================
+   MÓDULOS DA PLATAFORMA
+   ========================================================= */
+
+function initializeMockOverview() {
+    const balance = document.getElementById("dashboardBalance");
+    const chartBars = document.querySelectorAll(".balance-chart i");
+
+    if (balance) {
+        balance.dataset.value = formatMockCurrency(PLATFORM_MOCK_DATA.balance);
+    }
+
+    chartBars.forEach((bar, index) => {
+        bar.style.height = `${PLATFORM_MOCK_DATA.chart[index] || 0}%`;
+    });
+
+    /*
+     * IMPLEMENTAÇÃO REAL:
+     * 1. Buscar o resumo após validar o token.
+     * 2. Trocar valores exibidos somente depois da resposta 200.
+     * 3. Manter um skeleton durante a requisição e uma mensagem de erro.
+     * 4. Não armazenar saldo ou número completo do cartão no localStorage.
+     */
+}
+
+function initializePlatformModules() {
+    /*
+     * A navegação usa páginas reais em vez de alternar painéis no cliente.
+     * Assim cada módulo possui URL própria, histórico e link compartilhável.
+     */
+    const activeLink = document.querySelector(".dashboard-nav-item[aria-current='page']");
+    if (activeLink) {
+        document.title = `${activeLink.textContent.trim()} | FintechGuard`;
+    }
+}
+
+function initializeBalanceVisibility() {
+    const button = document.getElementById("dashboardBalanceToggle");
+    const balance = document.getElementById("dashboardBalance");
+
+    if (!button || !balance) {
+        return;
+    }
+
+    let visible = localStorage.getItem("dashboard_balance_hidden") !== "true";
+
+    function renderBalance() {
+        balance.textContent = visible
+            ? formatMockCurrency(PLATFORM_MOCK_DATA.balance)
+            : "R$ ••••••";
+        button.textContent = visible ? "◉" : "○";
+        button.setAttribute("aria-label", visible ? "Ocultar saldo" : "Mostrar saldo");
+    }
+
+    button.addEventListener("click", () => {
+        visible = !visible;
+        localStorage.setItem("dashboard_balance_hidden", String(!visible));
+        renderBalance();
+    });
+
+    renderBalance();
+}
+
+function initializeQuickActions() {
+    const status = document.getElementById("quickActionStatus");
+    const messages = {
+        transfer: "Transferências serão liberadas após a abertura da conta.",
+        payment: "Pagamentos estarão disponíveis no lançamento.",
+        recharge: "A adição de saldo será liberada no lançamento."
+    };
+
+    document.querySelectorAll("[data-quick-action]").forEach(button => {
+        button.addEventListener("click", () => {
+            /*
+             * MOCK: estas ações apenas informam o estado demonstrativo.
+             * Na implementação real, abra um formulário seguro, valide os
+             * campos no backend e solicite confirmação/autenticação forte.
+             */
+            if (status) {
+                status.textContent = messages[button.dataset.quickAction] || "";
+            }
+        });
+    });
+}
+
+function initializeCardPreferences() {
+    const card = document.getElementById("accountCardPreview");
+    const name = document.getElementById("accountCardName");
+    const input = document.getElementById("accountCardNameInput");
+    const colors = document.querySelectorAll("[data-card-color]");
+    const blockButton = document.getElementById("blockCardButton");
+    const cardState = document.getElementById("cardState");
+    const status = document.getElementById("cardPreferenceStatus");
+
+    if (!card || !name || !input || !blockButton || !cardState) {
+        return;
+    }
+
+    const savedName = localStorage.getItem("fintechguard_card_name") || "";
+    const savedColor = localStorage.getItem("fintechguard_card_color") || "green";
+    let blocked = localStorage.getItem("fintechguard_card_blocked") === "true";
+
+    input.value = savedName;
+    name.textContent = savedName.trim().toUpperCase() || "SEU NOME";
+
+    function setColor(color) {
+        card.classList.remove("blue", "purple", "orange", "black");
+        if (color !== "green") {
+            card.classList.add(color);
+        }
+        colors.forEach(button => {
+            button.classList.toggle("active", button.dataset.cardColor === color);
+        });
+        localStorage.setItem("fintechguard_card_color", color);
+    }
+
+    function renderCardState() {
+        card.classList.toggle("blocked", blocked);
+        cardState.textContent = blocked ? "Cartão bloqueado" : "Cartão ativo";
+        cardState.classList.toggle("blocked", blocked);
+        cardState.classList.toggle("active", !blocked);
+        blockButton.textContent = blocked ? "Desbloquear cartão" : "Bloquear cartão";
+    }
+
+    input.addEventListener("input", () => {
+        /*
+         * MOCK: o nome e a cor ficam apenas no navegador.
+         * Persistência real deve usar PATCH /api/account/cards/current e
+         * confirmar no servidor quais personalizações são permitidas.
+         */
+        const cleanName = input.value.trim().toUpperCase();
+        name.textContent = cleanName || "SEU NOME";
+        localStorage.setItem("fintechguard_card_name", cleanName);
+        if (status) {
+            status.textContent = "Preferências salvas.";
+        }
+    });
+
+    colors.forEach(button => {
+        button.addEventListener("click", () => {
+            setColor(button.dataset.cardColor);
+            if (status) {
+                status.textContent = "Cor do cartão atualizada.";
+            }
+        });
+    });
+
+    blockButton.addEventListener("click", () => {
+        /*
+         * MOCK: o bloqueio não afeta processamento financeiro.
+         * A implementação real deve chamar um endpoint idempotente e exibir
+         * o estado confirmado pelo servidor, nunca apenas pelo localStorage.
+         */
+        blocked = !blocked;
+        localStorage.setItem("fintechguard_card_blocked", String(blocked));
+        renderCardState();
+    });
+
+    setColor(savedColor);
+    renderCardState();
+}
+
+function initializeActivityModule() {
+    const rows = document.querySelectorAll("[data-activity-type]");
+
+    document.querySelectorAll("[data-activity-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+            const filter = button.dataset.activityFilter;
+            document.querySelectorAll("[data-activity-filter]").forEach(item => {
+                item.classList.toggle("active", item === button);
+            });
+            rows.forEach(row => {
+                row.hidden = filter !== "all" && row.dataset.activityType !== filter;
+            });
+        });
+    });
+
+    const exportButton = document.getElementById("exportActivityButton");
+    if (exportButton) {
+        exportButton.addEventListener("click", () => {
+            /*
+             * MOCK: o arquivo contém somente as linhas demonstrativas visíveis.
+             * Na versão real, a exportação deve ser autorizada, paginada,
+             * limitada por período e gerada no servidor para evitar exposição
+             * de dados financeiros no navegador.
+             */
+            const lines = [["Descrição", "Data", "Valor"]];
+            rows.forEach(row => {
+                if (row.hidden) {
+                    return;
+                }
+                const description = row.querySelector("div strong")?.textContent || "";
+                const date = row.querySelector("div small")?.textContent || "";
+                const value = row.querySelector(":scope > b")?.textContent || "";
+                lines.push([description, date, value]);
+            });
+
+            const csv = lines.map(line =>
+                line.map(value => `"${value.replaceAll('"', '""')}"`).join(";")
+            ).join("\n");
+            const url = URL.createObjectURL(new Blob([csv], {
+                type: "text/csv;charset=utf-8"
+            }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "fintechguard-atividades.csv";
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+    }
+}
+
 /* =========================================================
    AUTENTICAÇÃO
    ========================================================= */
@@ -999,6 +1251,13 @@ document.addEventListener("DOMContentLoaded", function () {
         redirectToLogin();
         return;
     }
+
+    initializePlatformModules();
+    initializeMockOverview();
+    initializeBalanceVisibility();
+    initializeQuickActions();
+    initializeCardPreferences();
+    initializeActivityModule();
 
     /* Novo ticket */
 

@@ -12,6 +12,10 @@
         rel="stylesheet"
         href="{{ url_for('static', path='css/agent.css') }}?v=3"
     >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/platform-theme.css') }}?v=1"
+    >
 </head>
 
 <body>
@@ -86,6 +90,7 @@
 
                 </div>
 
+                <div id="assistantActions" class="assistant-actions" hidden></div>
 
                 <!-- INPUT -->
                 <form id="chatForm" class="chat-input-container">

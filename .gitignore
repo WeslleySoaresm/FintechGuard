@@ -189,6 +189,7 @@ pyrightconfig.json
 *.db
 *.sqlite
 *.sqlite3
+data/early_access_leads.json
 
 # Artefatos de machine learning
 *.joblib

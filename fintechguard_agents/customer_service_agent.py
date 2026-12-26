@@ -2,7 +2,6 @@
 from agents import Agent
 
 from fintechguard_agents.classifier_tool import classify_customer_message
-from fintechguard_agents.ticket_status_tool import lookup_own_ticket_status
 
 
 customer_service_agent = Agent(
@@ -104,13 +103,22 @@ pelo cliente, sem inventar uma intenção.
 
 CONSULTA DE TICKET:
 
-- Use lookup_own_ticket_status quando o cliente pedir o status de um ticket
-  e fornecer seu ID.
-- A ferramenta consulta apenas tickets pertencentes à conta autenticada.
-- Se a API informar que o ticket não foi encontrado ou não pertence à conta,
-  comunique isso sem tentar consultar outros IDs.
-- Não afirme que um ticket foi alterado ou resolvido; a ferramenta é somente
-  de consulta.
+- Consulte somente os tickets presentes no CONTEXTO AUTORIZADO DO CLIENTE.
+- Nunca tente consultar IDs fora dessa lista.
+- Se o ticket não estiver no contexto, informe que não foi localizado na conta
+  e ofereça a página de tickets.
+- Não afirme que um ticket foi alterado ou resolvido; a consulta é somente de
+  leitura.
+
+CONTEXTO DA PLATAFORMA:
+
+- Use somente o CONTEXTO AUTORIZADO DO CLIENTE fornecido pela aplicação.
+- Ele pode conter saldo e atividades demonstrativos e tickets do usuário.
+- Para navegação, indique somente `/dashboard`, `/dashboard/cartoes`,
+  `/dashboard/atividades`, `/dashboard/seguranca` e `/dashboard/tickets`.
+- Diferencie claramente dados demonstrativos de informações reais.
+- Resuma conflitos confirmados, como cobrança duplicada ou compra suspeita,
+  sem prometer estorno. Oriente a abertura de ticket para atendimento humano.
 
 SEGURANÇA:
 
@@ -155,6 +163,5 @@ Faça perguntas contextualizadas e específicas.
 ,
     tools=[
         classify_customer_message,
-        lookup_own_ticket_status,
     ],
 )

@@ -11,6 +11,10 @@ from sqlmodel import Session, select
 from data.db import get_session
 from fintechguard_agents.customer_service_agent import customer_service_agent
 from fintechguard_agents.orchestrator import process_message
+from fintechguard_agents.platform_assistant import (
+    authorized_platform_context,
+    resolve_platform_request,
+)
 from fintechguard_agents.response_generator import generate_response
 from fintechguard_agents.schemas import AgentRequest, AgentResponse
 from models.model_events import (
@@ -296,9 +300,56 @@ async def chat_with_agent(
         }
     )
 
-    # 7. DECIDIR ENTRE ESCALONAMENTO E AGENTE AUTOMÁTICO
+    # 7. DECIDIR ENTRE MÓDULOS, ESCALONAMENTO E AGENTE AUTOMÁTICO
 
-    if analysis["requires_human"]:
+    own_tickets = session.exec(
+        select(Ticket)
+        .where(Ticket.user_id == user_id)
+        .order_by(Ticket.id.desc())
+        .limit(50)
+    ).all()
+    platform_result = resolve_platform_request(payload.message, own_tickets)
+    response_navigation_url = None
+    response_platform_action = None
+    response_suggestions = []
+    created_ticket_id = None
+
+    if platform_result is not None:
+        response_text = platform_result.response
+        response_navigation_url = platform_result.navigation_url
+        response_platform_action = platform_result.platform_action
+        response_suggestions = list(platform_result.suggestions)
+
+        if platform_result.create_ticket:
+            support_ticket = Ticket(
+                user_id=user_id,
+                customer_name="Cliente autenticado",
+                customer_email=current_user.get(
+                    "email",
+                    f"cliente-{user_id}@fintechguard.local",
+                ),
+                ticket_subject=f"Solicitação no atendimento: {payload.message[:120]}",
+                ticket_description=payload.message,
+                ticket_status="Open",
+                ticket_priority=(
+                    "High" if analysis["risk_level"] in {"high", "critical"}
+                    else "Medium"
+                ),
+                ticket_channel="AI Assistant",
+            )
+            session.add(support_ticket)
+            session.commit()
+            session.refresh(support_ticket)
+            created_ticket_id = support_ticket.id
+
+            if conversation.ticket_id is None:
+                conversation.ticket_id = support_ticket.id
+                session.add(conversation)
+                session.commit()
+
+            response_text += f" Ticket #{support_ticket.id} aberto com sucesso."
+
+    elif analysis["requires_human"]:
         response_text = generate_response(
             intent=analysis["intent"],
             risk_level=analysis["risk_level"],
@@ -307,9 +358,16 @@ async def chat_with_agent(
 
     else:
         try:
+            agent_input = [
+                {
+                    "role": "system",
+                    "content": authorized_platform_context(own_tickets),
+                },
+                *conversation_history,
+            ]
             result = await Runner.run(
                 customer_service_agent,
-                input=conversation_history,
+                input=agent_input,
             )
 
             response_text = result.final_output
@@ -371,4 +429,8 @@ async def chat_with_agent(
         action=analysis["action"],
         priority=analysis["priority"],
         response=response_text,
+        navigation_url=response_navigation_url,
+        platform_action=response_platform_action,
+        suggestions=response_suggestions,
+        ticket_id=created_ticket_id,
     )

@@ -51,3 +51,7 @@ class AgentResponse(BaseModel):
     ]
 
     response: str
+    navigation_url: str | None = None
+    platform_action: str | None = None
+    suggestions: list[str] = Field(default_factory=list)
+    ticket_id: int | None = Field(default=None, gt=0)

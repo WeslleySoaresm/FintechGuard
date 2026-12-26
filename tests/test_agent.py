@@ -214,6 +214,70 @@ def test_agent_deve_salvar_mensagem_do_cliente_e_resposta(client):
 
     assert customer_message.message == "Quero saber sobre minha cobrança."
     assert agent_message.message.strip() != ""
+
+
+def test_agente_consulta_funcionalidades_demonstrativas(client):
+    response = client.post(
+        "/agent",
+        json={"message": "Qual é o meu saldo atual?"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "R$ 24.780,50" in data["response"]
+    assert data["navigation_url"] == "/dashboard"
+    assert data["platform_action"] == "show_overview"
+    assert "Ver atividades" in data["suggestions"]
+
+
+def test_agente_pode_bloquear_cartao_demonstrativo(client):
+    response = client.post(
+        "/agent",
+        json={"message": "Quero bloquear meu cartão."},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["navigation_url"] == "/dashboard/cartoes"
+    assert data["platform_action"] == "block_card"
+    assert "final 7721" in data["response"]
+
+
+def test_agente_consulta_somente_ticket_do_usuario(client):
+    own_ticket = create_ticket(user_id=1)
+    other_ticket = create_ticket(user_id=2)
+
+    own_response = client.post(
+        "/agent",
+        json={"message": f"Qual o status do ticket #{own_ticket}?"},
+    )
+    other_response = client.post(
+        "/agent",
+        json={"message": f"Qual o status do ticket #{other_ticket}?"},
+    )
+
+    assert own_response.status_code == 200
+    assert f"ticket #{own_ticket}" in own_response.json()["response"]
+    assert "Não encontrei esse ticket" in other_response.json()["response"]
+
+
+def test_agente_cria_ticket_explicitamente_solicitado(client):
+    response = client.post(
+        "/agent",
+        json={"message": "Preciso abrir um ticket sobre uma divergência na fatura."},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ticket_id"] > 0
+    assert data["navigation_url"] == "/dashboard/tickets"
+    assert f"Ticket #{data['ticket_id']} aberto" in data["response"]
+
+    with Session(test_engine) as session:
+        ticket = session.get(Ticket, data["ticket_id"])
+
+    assert ticket.user_id == 1
+    assert ticket.ticket_channel == "AI Assistant"
     
 def test_agent_sem_ticket_deve_salvar_historico_da_conversa(client):
     from models.model_events import Conversation, ConversationMessage

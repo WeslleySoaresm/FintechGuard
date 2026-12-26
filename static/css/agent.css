@@ -368,6 +368,40 @@ button {
     font-size: 11px;
 }
 
+.assistant-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 0 17px;
+}
+
+.assistant-actions[hidden] { display: none; }
+
+.assistant-action {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid rgba(57, 230, 127, .2);
+    border-radius: 999px;
+    color: #bcd0c4;
+    background: rgba(57, 230, 127, .05);
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.assistant-action.primary {
+    color: #052514;
+    border-color: #39e67f;
+    background: #39e67f;
+    font-weight: 750;
+}
+
+.assistant-action:hover {
+    border-color: #39e67f;
+    transform: translateY(-1px);
+}
+
 /* ANALYSIS PANEL */
 
 .analysis-panel {

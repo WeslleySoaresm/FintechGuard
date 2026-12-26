@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const intentValue = document.getElementById("intentValue");
     const humanValue = document.getElementById("humanValue");
     const priorityValue = document.getElementById("priorityValue");
+    const navigationArea = document.getElementById("assistantActions");
 
     const token = localStorage.getItem("access_token");
 
@@ -90,6 +91,51 @@ document.addEventListener("DOMContentLoaded", () => {
         ticketStatus.textContent = associatedTicketId
             ? `Ticket associado: #${associatedTicketId}`
             : "Nenhum ticket associado";
+    }
+
+    function applyPlatformAction(action) {
+        if (!action) return;
+
+        if (action === "block_card") {
+            localStorage.setItem("fintechguard_card_blocked", "true");
+        } else if (action === "unblock_card") {
+            localStorage.setItem("fintechguard_card_blocked", "false");
+        } else if (action.startsWith("set_card_color_")) {
+            localStorage.setItem(
+                "fintechguard_card_color",
+                action.replace("set_card_color_", "")
+            );
+        }
+    }
+
+    function renderAssistantActions(data) {
+        navigationArea.replaceChildren();
+        navigationArea.hidden = true;
+
+        const actions = [];
+        if (data.navigation_url) {
+            const link = document.createElement("a");
+            link.className = "assistant-action primary";
+            link.href = data.navigation_url;
+            link.textContent = "Abrir na plataforma ↗";
+            actions.push(link);
+        }
+
+        (data.suggestions || []).forEach((suggestion) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "assistant-action";
+            button.textContent = suggestion;
+            button.addEventListener("click", () => {
+                messageInput.value = suggestion;
+                chatForm.requestSubmit();
+            });
+            actions.push(button);
+        });
+
+        if (!actions.length) return;
+        actions.forEach((action) => navigationArea.appendChild(action));
+        navigationArea.hidden = false;
     }
 
     async function loadConversationHistory(append = false) {
@@ -227,6 +273,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             addMessage(data.response, "agent");
             updateAnalysis(data);
+            applyPlatformAction(data.platform_action);
+            renderAssistantActions(data);
+
+            if (data.ticket_id) {
+                associatedTicketId = data.ticket_id;
+                ticketIdInput.value = String(data.ticket_id);
+                updateTicketStatus();
+            }
 
         } catch (error) {
             addMessage(

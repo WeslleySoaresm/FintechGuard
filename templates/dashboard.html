@@ -15,6 +15,10 @@
         rel="stylesheet"
         href="{{ url_for('static', path='css/dashboard.css') }}"
     >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/platform-theme.css') }}"
+    >
 </head>
 
 <body>
@@ -36,13 +40,19 @@
     </div>
 
     <div class="top-actions">
+        <nav class="dashboard-navigation" aria-label="Módulos da plataforma">
+            <a class="dashboard-nav-item{% if active_view == 'overview' %} active{% endif %}" href="/dashboard" data-dashboard-view="overview"{% if active_view == 'overview' %} aria-current="page"{% endif %}>Visão geral</a>
+            <a class="dashboard-nav-item{% if active_view == 'cards' %} active{% endif %}" href="/dashboard/cartoes" data-dashboard-view="cards"{% if active_view == 'cards' %} aria-current="page"{% endif %}>Cartões</a>
+            <a class="dashboard-nav-item{% if active_view == 'activity' %} active{% endif %}" href="/dashboard/atividades" data-dashboard-view="activity"{% if active_view == 'activity' %} aria-current="page"{% endif %}>Atividades</a>
+            <a class="dashboard-nav-item{% if active_view == 'security' %} active{% endif %}" href="/dashboard/seguranca" data-dashboard-view="security"{% if active_view == 'security' %} aria-current="page"{% endif %}>Segurança</a>
+            <a class="dashboard-nav-item{% if active_view == 'tickets' %} active{% endif %}" href="/dashboard/tickets" data-dashboard-view="tickets"{% if active_view == 'tickets' %} aria-current="page"{% endif %}>Tickets</a>
+        </nav>
 
         <!-- ACESSO AO AGENTE IA -->
         <a
             href="/agent"
             class="button button-primary"
             id="agentButton"
-            style="text-decoration: none;"
         >
             Atendimento IA
         </a>
@@ -51,6 +61,7 @@
             type="button"
             class="button button-primary"
             id="newTicketButton"
+            {% if active_view != 'tickets' %}hidden{% endif %}
         >
             + Novo Ticket
         </button>
@@ -81,6 +92,153 @@
         class="error-message"
         role="alert"
     ></div>
+
+    <section class="dashboard-view overview-view" data-view-panel="overview"{% if active_view != 'overview' %} hidden{% endif %}>
+        <div class="platform-welcome">
+            <div>
+                <span class="eyebrow">SEU CENTRO FINANCEIRO</span>
+                <h2>Olá, tudo sob controle.</h2>
+                <p>Acompanhe saldo, cartões, atividades e proteção em uma única experiência.</p>
+            </div>
+            <div class="mock-mode-actions">
+                <span class="mock-badge">MODO DEMONSTRAÇÃO</span>
+                <a class="button button-primary" href="/agent">Falar com o assistente ↗</a>
+            </div>
+        </div>
+
+        <div class="platform-grid">
+            <article class="balance-panel">
+                <div class="panel-label">
+                    <span>Saldo disponível</span>
+                    <button id="dashboardBalanceToggle" type="button" aria-label="Ocultar saldo">◉</button>
+                </div>
+                <strong id="dashboardBalance">R$ 24.780,50</strong>
+                <small><b>↑ 12,8%</b> em relação ao mês anterior</small>
+                <div class="balance-chart" aria-label="Evolução do saldo nos últimos sete meses">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="chart-labels"><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span></div>
+            </article>
+
+            <article class="quick-actions-panel">
+                <span class="panel-title">Ações rápidas</span>
+                <div class="quick-action-list">
+                    <button type="button" data-quick-action="transfer" data-mocked="true"><span>↗</span>Transferir</button>
+                    <button type="button" data-quick-action="payment" data-mocked="true"><span>▤</span>Pagar</button>
+                    <button type="button" data-quick-action="recharge" data-mocked="true"><span>＋</span>Adicionar</button>
+                    <a href="/agent"><span>✦</span>Assistente</a>
+                </div>
+                <p id="quickActionStatus" class="quick-action-status" role="status"></p>
+            </article>
+        </div>
+
+        <div class="platform-grid lower-grid">
+            <article class="activity-summary">
+                <div class="panel-heading"><span class="panel-title">Atividades recentes</span><a href="/dashboard/atividades">Ver tudo ↗</a></div>
+                <div class="platform-transaction">
+                    <span class="transaction-symbol">↙</span>
+                    <div><strong>Transferência recebida</strong><small>Hoje, 10:24</small></div>
+                    <b class="positive">+ R$ 1.280,00</b>
+                </div>
+                <div class="platform-transaction">
+                    <span class="transaction-symbol">M</span>
+                    <div><strong>Mercado Central</strong><small>Ontem, 18:42</small></div>
+                    <b>- R$ 186,42</b>
+                </div>
+                <div class="platform-transaction">
+                    <span class="transaction-symbol">N</span>
+                    <div><strong>Assinatura digital</strong><small>24 dez, 08:00</small></div>
+                    <b>- R$ 49,90</b>
+                </div>
+            </article>
+
+            <article class="security-summary">
+                <div class="security-shield">✓</div>
+                <div><span class="panel-title">Proteção ativa</span><h3>Sua conta está segura.</h3><p>Monitoramento de atividade, autenticação e alertas estão funcionando normalmente.</p></div>
+                <a class="button button-secondary" href="/dashboard/seguranca">Revisar segurança</a>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-view" data-view-panel="cards"{% if active_view != 'cards' %} hidden{% endif %}>
+        <div class="view-heading">
+            <div><span class="eyebrow">SEUS CARTÕES</span><h2>Um cartão que combina com você.</h2></div>
+            <span class="mock-badge">DADOS FICTÍCIOS</span>
+        </div>
+        <!-- Implementação futura: carregar dados mascarados de /api/account/cards/current. -->
+        <div class="cards-management">
+            <div class="card-preview-area">
+                <div class="account-card" id="accountCardPreview">
+                    <div class="account-card-top"><strong>FintechGuard</strong><span>)))</span></div>
+                    <span class="account-card-chip"></span>
+                    <p>4558&nbsp;&nbsp; 2019&nbsp;&nbsp; 8842&nbsp;&nbsp; 7721</p>
+                    <div class="account-card-bottom"><div><small>TITULAR</small><strong id="accountCardName">SEU NOME</strong></div><span class="account-card-network"><i></i><i></i></span></div>
+                </div>
+                <div class="account-card-actions">
+                    <button class="button button-secondary" type="button" id="blockCardButton">Bloquear cartão</button>
+                    <span id="cardState" class="card-state active">Cartão ativo</span>
+                </div>
+            </div>
+            <div class="card-customizer">
+                <h3>Personalize seu cartão</h3>
+                <p>As preferências ficam salvas neste navegador.</p>
+                <label for="accountCardNameInput">Nome no cartão</label>
+                <input id="accountCardNameInput" type="text" maxlength="24" autocomplete="name" placeholder="Digite seu nome">
+                <fieldset>
+                    <legend>Cor do cartão</legend>
+                    <button class="account-color active" type="button" data-card-color="green" aria-label="Verde"></button>
+                    <button class="account-color blue" type="button" data-card-color="blue" aria-label="Azul"></button>
+                    <button class="account-color purple" type="button" data-card-color="purple" aria-label="Roxo"></button>
+                    <button class="account-color orange" type="button" data-card-color="orange" aria-label="Laranja"></button>
+                    <button class="account-color black" type="button" data-card-color="black" aria-label="Preto"></button>
+                </fieldset>
+                <p class="preference-status" id="cardPreferenceStatus" role="status"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-view" data-view-panel="activity"{% if active_view != 'activity' %} hidden{% endif %}>
+        <div class="view-heading">
+            <div><span class="eyebrow">MOVIMENTAÇÕES</span><h2>Suas atividades financeiras.</h2></div>
+            <div class="mock-mode-actions">
+                <span class="mock-badge">EXTRATO DEMONSTRATIVO</span>
+                <button class="button button-secondary" type="button" id="exportActivityButton">Exportar CSV</button>
+            </div>
+        </div>
+        <!-- Implementação futura: buscar /api/account/transactions com filtros e paginação. -->
+        <div class="activity-filters" role="group" aria-label="Filtrar atividades">
+            <button class="active" type="button" data-activity-filter="all">Todas</button>
+            <button type="button" data-activity-filter="income">Entradas</button>
+            <button type="button" data-activity-filter="expense">Saídas</button>
+        </div>
+        <div class="activity-list" id="activityList">
+            <article class="activity-row" data-activity-type="income"><span class="transaction-symbol">↙</span><div><strong>Transferência recebida</strong><small>Hoje, 10:24 · PIX</small></div><b class="positive">+ R$ 1.280,00</b></article>
+            <article class="activity-row" data-activity-type="expense"><span class="transaction-symbol">M</span><div><strong>Mercado Central</strong><small>Ontem, 18:42 · Cartão final 7721</small></div><b>- R$ 186,42</b></article>
+            <article class="activity-row" data-activity-type="expense"><span class="transaction-symbol">N</span><div><strong>Assinatura digital</strong><small>24 dez, 08:00 · Débito automático</small></div><b>- R$ 49,90</b></article>
+            <article class="activity-row" data-activity-type="income"><span class="transaction-symbol">↙</span><div><strong>Salário</strong><small>20 dez, 07:12 · Transferência</small></div><b class="positive">+ R$ 8.450,00</b></article>
+            <article class="activity-row" data-activity-type="expense"><span class="transaction-symbol">L</span><div><strong>Loja FintechGuard</strong><small>19 dez, 15:31 · Cartão final 7721</small></div><b>- R$ 259,00</b></article>
+        </div>
+    </section>
+
+    <section class="dashboard-view" data-view-panel="security"{% if active_view != 'security' %} hidden{% endif %}>
+        <div class="view-heading">
+            <div><span class="eyebrow">CENTRAL DE SEGURANÇA</span><h2>Sua proteção, sempre visível.</h2><p>Revise os controles da conta e os dispositivos reconhecidos.</p></div>
+            <span class="mock-badge">STATUS DEMONSTRATIVO</span>
+        </div>
+        <!-- Implementação futura: substituir por eventos reais auditados no backend. -->
+        <div class="security-overview">
+            <div class="security-score"><strong>92</strong><span>pontuação de segurança</span></div>
+            <div class="security-controls">
+                <div><span>✓</span><p><strong>Autenticação protegida</strong><small>Login validado com token de acesso</small></p><b>Ativo</b></div>
+                <div><span>✓</span><p><strong>Alertas de atividade</strong><small>Eventos de acesso monitorados</small></p><b>Ativo</b></div>
+                <div><span>✓</span><p><strong>Conexão criptografada</strong><small>Comunicação protegida por HTTPS</small></p><b>Ativo</b></div>
+                <div><span>✓</span><p><strong>Atendimento seguro</strong><small>Ticket associado à sua conta</small></p><b>Ativo</b></div>
+            </div>
+        </div>
+        <div class="security-notice"><strong>Orientação importante</strong><p>Nunca compartilhe senha, token, código de autenticação ou CVV. O FintechGuard não solicita esses dados por mensagem.</p><a href="/agent">Reportar uma atividade suspeita ↗</a></div>
+    </section>
+
+    <section class="dashboard-view tickets-view" data-view-panel="tickets"{% if active_view != 'tickets' %} hidden{% endif %}>
 
 
     <!-- CARDS -->
@@ -348,6 +506,7 @@
 
     </section>
 
+    </section>
 </main>
 
 

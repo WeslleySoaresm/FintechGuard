@@ -1,296 +1,328 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{{ settings.brand_name }} | Assistente Inteligente</title>
-
-    <meta
-        name="description"
-        content="{{ settings.hero_description }}"
-    >
-
-    <meta name="theme-color" content="#101b35">
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', path='css/public.css') }}"
-    >
-
-    <script
-        src="{{ url_for('static', path='js/public.js') }}"
-        defer
-    ></script>
+    <meta name="description" content="{{ settings.hero_description }}">
+    <meta name="theme-color" content="#07100d">
+    <title>{{ settings.brand_name }} | Um jeito mais inteligente de cuidar do seu dinheiro</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/landing.css') }}">
+    <script src="{{ url_for('static', path='js/landing.js') }}" defer></script>
 </head>
-
-<body class="home-page">
-
-    <div class="page-background" aria-hidden="true">
-        <div class="background-glow background-glow-one"></div>
-        <div class="background-glow background-glow-two"></div>
-        <div class="background-grid"></div>
-    </div>
-
-    <header class="site-header">
-        <nav class="navbar" aria-label="Navegação principal">
-
-            <a class="brand" href="/" aria-label="Página inicial">
-                <span class="brand-icon">FG</span>
-                <span class="brand-name">{{ settings.brand_name }}</span>
-            </a>
-
-            <div class="header-right">
-                <span class="secure-label">
-                    <span class="status-indicator"></span>
-                    Ambiente protegido
-                </span>
-
-                <a href="/login" class="login-button">
-                    Entrar na conta
-                    <span aria-hidden="true">→</span>
+<body>
+    <div class="site-shell">
+        <header class="site-header">
+            <nav class="nav container" aria-label="Navegação principal">
+                <a class="brand" href="/" aria-label="FintechGuard, página inicial">
+                    <span class="brand-mark" aria-hidden="true">
+                        <span></span><span></span>
+                    </span>
+                    <span>{{ settings.brand_name }}</span>
                 </a>
-            </div>
 
-        </nav>
-    </header>
-
-    <main class="main-content">
-
-        <section class="welcome-area">
-
-            <div class="eyebrow">
-                <span class="eyebrow-icon" aria-hidden="true">✦</span>
-                FINTECHGUARD INTELLIGENCE
-            </div>
-
-            <h1>{{ settings.hero_title }}</h1>
-
-            <p>{{ settings.hero_description }}</p>
-
-            <div class="welcome-trust">
-                <span>
-                    <span class="trust-check" aria-hidden="true">✓</span>
-                    Atendimento digital
-                </span>
-
-                <span>
-                    <span class="trust-check" aria-hidden="true">✓</span>
-                    Foco em segurança
-                </span>
-            </div>
-
-        </section>
-
-        <section
-            class="chat-card"
-            aria-label="Atendimento virtual FintechGuard"
-        >
-
-            <div class="chat-header">
-
-                <div class="assistant-profile">
-
-                    <div class="assistant-avatar" aria-hidden="true">
-                        ✦
-                    </div>
-
-                    <div class="assistant-info">
-                        <h2>Assistente FintechGuard</h2>
-
-                        <span class="assistant-status">
-                            <span class="status-indicator"></span>
-                            Atendimento virtual
-                        </span>
-                    </div>
-
-                </div>
-
-                <span class="ai-badge">IA</span>
-
-            </div>
-
-            <div
-                class="chat-messages"
-                id="chat-messages"
-                aria-live="polite"
-                aria-relevant="additions"
-                aria-label="Mensagens da conversa"
-            >
-
-                <div class="message assistant-message">
-
-                    <div class="message-avatar" aria-hidden="true">
-                        FG
-                    </div>
-
-                    <div class="message-content">
-
-                        <span class="message-author">
-                            FintechGuard
-                        </span>
-
-                        <div class="message-bubble">
-                            Olá! Seja bem-vindo ao FintechGuard. 👋
-
-                            <br><br>
-
-                            Sou seu assistente virtual. Posso ajudar com
-                            dúvidas sobre tarifas, transferências,
-                            pagamentos, reembolsos e segurança financeira.
-
-                            <br><br>
-
-                            Como posso ajudar você hoje?
-                        </div>
-
-                        <span class="message-time">
-                            Assistente virtual
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="suggestions" id="chat-suggestions">
-
-                <span class="suggestions-title">
-                    Experimente perguntar
-                </span>
-
-                <div class="suggestion-list">
-
-                    <button
-                        type="button"
-                        class="suggestion-button"
-                        data-message="Quero consultar as tarifas da minha conta."
-                    >
-                        <span aria-hidden="true">↗</span>
-                        Consultar tarifas
-                    </button>
-
-                    <button
-                        type="button"
-                        class="suggestion-button"
-                        data-message="Preciso de ajuda com uma transferência."
-                    >
-                        <span aria-hidden="true">⇄</span>
-                        Transferências
-                    </button>
-
-                    <button
-                        type="button"
-                        class="suggestion-button"
-                        data-message="Fui cobrado duas vezes pela mesma transação."
-                    >
-                        <span aria-hidden="true">€</span>
-                        Cobrança duplicada
-                    </button>
-
-                    <button
-                        type="button"
-                        class="suggestion-button"
-                        data-message="Quero informar uma possível fraude."
-                    >
-                        <span aria-hidden="true">⌑</span>
-                        Segurança e fraudes
-                    </button>
-
-                </div>
-
-            </div>
-
-            <form
-                class="chat-input-area"
-                id="chat-form"
-                autocomplete="off"
-            >
-
-                <label for="chat-input" class="sr-only">
-                    Escreva sua mensagem
-                </label>
-
-                <input
-                    type="text"
-                    id="chat-input"
-                    name="message"
-                    placeholder="Digite sua dúvida aqui..."
-                    maxlength="2000"
-                    autocomplete="off"
-                    required
-                >
-
-                <button
-                    type="submit"
-                    id="send-button"
-                    aria-label="Enviar mensagem"
-                >
-                    <span aria-hidden="true">➤</span>
+                <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
                 </button>
 
-            </form>
+                <div class="nav-links">
+                    <a href="#solucoes">Soluções</a>
+                    <a href="#produto">Produto</a>
+                    <a href="#seguranca">Segurança</a>
+                    <a href="#duvidas">Dúvidas</a>
+                </div>
 
-            <div class="chat-disclaimer">
-                <span aria-hidden="true">🔒</span>
-                Nunca compartilhe senhas, CVV ou códigos de autenticação.
+                <div class="nav-actions">
+                    <a class="text-link" href="/login">Entrar</a>
+                    <a class="button button-small button-light" href="#acesso-antecipado">
+                        Quero acessar <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-orbit" aria-hidden="true"></div>
+                <div class="container hero-grid">
+                    <div class="hero-copy reveal">
+                        <div class="eyebrow"><span></span> O futuro financeiro chegou</div>
+                        <h1>Seu dinheiro.<br><span>Sob o seu controle.</span></h1>
+                        <p>Uma experiência bancária digital que combina clareza, tecnologia inteligente e proteção em cada decisão.</p>
+                        <div class="hero-actions">
+                            <a class="button button-primary" href="#acesso-antecipado">
+                                Garantir acesso antecipado <span aria-hidden="true">↗</span>
+                            </a>
+                            <a class="button button-ghost" href="#produto">
+                                <span class="play-icon" aria-hidden="true">▶</span> Ver como funciona
+                            </a>
+                        </div>
+                        <div class="hero-proof">
+                            <div class="avatar-stack" aria-hidden="true">
+                                <span>AM</span><span>JR</span><span>LC</span><span>+</span>
+                            </div>
+                            <p><strong>Mais de 10 mil pessoas</strong><br>aguardando o lançamento</p>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual reveal">
+                        <div class="glow-sphere" aria-hidden="true"></div>
+                        <div class="credit-card">
+                            <div class="card-top">
+                                <span class="card-brand">{{ settings.brand_name }}</span>
+                                <span class="contactless" aria-hidden="true">)))</span>
+                            </div>
+                            <div class="card-chip" aria-hidden="true"><i></i><i></i></div>
+                            <p class="card-number">4558&nbsp;&nbsp; 2019&nbsp;&nbsp; 8842&nbsp;&nbsp; 7721</p>
+                            <div class="card-bottom">
+                                <div><span>Titular</span><strong>SEU NOME AQUI</strong></div>
+                                <div><span>Válido até</span><strong>12/30</strong></div>
+                                <span class="card-circles" aria-hidden="true"><i></i><i></i></span>
+                            </div>
+                        </div>
+                        <div class="balance-float">
+                            <div>
+                                <span>Saldo disponível</span>
+                                <button type="button" class="balance-toggle" aria-label="Ocultar saldo">◉</button>
+                            </div>
+                            <strong data-balance>R$ 24.780,50</strong>
+                            <small><b>↑ 12,8%</b> neste mês</small>
+                        </div>
+                        <div class="security-float">
+                            <span aria-hidden="true">✓</span>
+                            <div><strong>Proteção ativa</strong><small>Transações monitoradas</small></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container metrics reveal">
+                    <div><strong>16+</strong><span>Anos de experiência</span></div>
+                    <div><strong>250+</strong><span>Instituições conectadas</span></div>
+                    <div><strong>18+</strong><span>Estados atendidos</span></div>
+                    <div><strong>10,2 mil</strong><span>Usuários na espera</span></div>
+                </div>
+            </section>
+
+            <section class="partner-strip" aria-label="Tecnologias e parceiros">
+                <div class="container partner-list">
+                    <span>FINTECH</span><span>◈ PIX</span><span>OPEN FINANCE</span>
+                    <span>LGPD READY</span><span>256-BIT SSL</span><span>FINTECH INSIDER</span>
+                </div>
+            </section>
+
+            <section class="section solutions" id="solucoes">
+                <div class="container">
+                    <div class="section-heading reveal">
+                        <div class="eyebrow"><span></span> Feito para sua realidade</div>
+                        <h2>Uma plataforma. Todas as<br>suas necessidades financeiras.</h2>
+                        <p>Menos complexidade e mais decisões conscientes, do dia a dia aos seus próximos objetivos.</p>
+                    </div>
+
+                    <div class="solution-grid">
+                        <article class="solution-card reveal">
+                            <span class="feature-number">01</span>
+                            <div class="feature-icon" aria-hidden="true">▣</div>
+                            <h3>Conta inteligente</h3>
+                            <p>Organize seu saldo, acompanhe seus gastos e faça transferências sem sair do controle.</p>
+                            <a href="#produto">Conhecer a conta <span>↗</span></a>
+                        </article>
+                        <article class="solution-card featured reveal">
+                            <span class="feature-number">02</span>
+                            <div class="feature-icon" aria-hidden="true">◇</div>
+                            <h3>Proteção contínua</h3>
+                            <p>Alertas inteligentes identificam operações incomuns e ajudam a proteger cada transação.</p>
+                            <a href="#seguranca">Ver segurança <span>↗</span></a>
+                        </article>
+                        <article class="solution-card reveal">
+                            <span class="feature-number">03</span>
+                            <div class="feature-icon" aria-hidden="true">↗</div>
+                            <h3>Investimentos claros</h3>
+                            <p>Acompanhe oportunidades, metas e resultados com informações simples e transparentes.</p>
+                            <a href="#produto">Explorar painel <span>↗</span></a>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section product-section" id="produto">
+                <div class="container product-grid">
+                    <div class="product-copy reveal">
+                        <div class="eyebrow"><span></span> Controle sem esforço</div>
+                        <h2>Tudo o que importa.<br>Em um só lugar.</h2>
+                        <p>Visualize a vida financeira de forma completa. O painel transforma dados em decisões práticas, com alertas e insights relevantes.</p>
+                        <ul class="check-list">
+                            <li><span>✓</span> Visão consolidada de receitas e despesas</li>
+                            <li><span>✓</span> Categorias automáticas e metas personalizadas</li>
+                            <li><span>✓</span> Suporte inteligente sempre disponível</li>
+                        </ul>
+                        <a class="button button-outline" href="/login">Explorar minha conta <span>↗</span></a>
+                    </div>
+
+                    <div class="dashboard-window reveal">
+                        <div class="window-bar">
+                            <div class="window-dots"><span></span><span></span><span></span></div>
+                            <small>fintechguard.com/dashboard</small>
+                            <span>⌁</span>
+                        </div>
+                        <div class="dashboard-app">
+                            <aside class="app-sidebar">
+                                <span class="mini-brand">F</span>
+                                <button class="side-item active" type="button" data-tab="overview" aria-label="Visão geral">▦</button>
+                                <button class="side-item" type="button" data-tab="cards" aria-label="Cartões">▱</button>
+                                <button class="side-item" type="button" data-tab="activity" aria-label="Atividade">↗</button>
+                                <button class="side-item" type="button" data-tab="assistant" aria-label="Assistente">✦</button>
+                            </aside>
+                            <div class="app-content">
+                                <div class="app-title">
+                                    <div><small>SEJA BEM-VINDO</small><h3 data-dashboard-title>Visão geral</h3></div>
+                                    <span class="demo-avatar">WS</span>
+                                </div>
+                                <div class="dashboard-summary">
+                                    <div class="summary-copy">
+                                        <span>Saldo disponível</span>
+                                        <strong data-dashboard-balance>R$ 24.780,50</strong>
+                                        <small>Atualizado agora</small>
+                                    </div>
+                                    <div class="summary-chart chart-overview" aria-label="Gráfico de evolução do saldo">
+                                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                                    </div>
+                                </div>
+                                <div class="quick-stats">
+                                    <div><span>↙</span><p>Entradas<strong>R$ 8.450</strong></p></div>
+                                    <div><span>↗</span><p>Saídas<strong>R$ 3.210</strong></p></div>
+                                    <div><span>◎</span><p>Meta mensal<strong>82%</strong></p></div>
+                                </div>
+                                <div class="recent-panel">
+                                    <div class="panel-title"><strong>Atividade recente</strong><small>Ver tudo</small></div>
+                                    <div class="transaction"><span class="transaction-icon">A</span><p>Assinatura digital<small>Hoje, 09:42</small></p><strong>- R$ 49,90</strong></div>
+                                    <div class="transaction"><span class="transaction-icon green">↙</span><p>Transferência recebida<small>Ontem, 16:08</small></p><strong class="positive">+ R$ 1.280,00</strong></div>
+                                    <div class="transaction"><span class="transaction-icon">M</span><p>Mercado Central<small>Ontem, 11:36</small></p><strong>- R$ 186,42</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section card-builder" id="cartoes">
+                <div class="container builder-grid">
+                    <div class="card-stage reveal">
+                        <div class="builder-card" data-card-preview>
+                            <div class="card-top"><span class="card-brand">{{ settings.brand_name }}</span><span class="contactless">)))</span></div>
+                            <span class="card-chip"></span>
+                            <p class="card-number">4558&nbsp;&nbsp; 2019&nbsp;&nbsp; 8842&nbsp;&nbsp; 7721</p>
+                            <div class="card-bottom"><div><span>Titular</span><strong data-card-name>SEU NOME</strong></div><span class="card-circles"><i></i><i></i></span></div>
+                        </div>
+                    </div>
+                    <div class="builder-copy reveal">
+                        <div class="eyebrow"><span></span> Seu cartão, sua expressão</div>
+                        <h2>Personalize o cartão<br>que combina com você.</h2>
+                        <p>Escolha a cor, visualize seu nome e descubra uma experiência desenhada para acompanhar seu estilo.</p>
+                        <label for="card-name-input">Nome no cartão</label>
+                        <input id="card-name-input" type="text" maxlength="24" placeholder="Digite seu nome" autocomplete="name">
+                        <fieldset class="color-picker">
+                            <legend>Escolha uma cor</legend>
+                            <button class="color-swatch active" type="button" data-color="#39e67f" aria-label="Verde"></button>
+                            <button class="color-swatch" type="button" data-color="#2d83ff" aria-label="Azul"></button>
+                            <button class="color-swatch" type="button" data-color="#9b6cff" aria-label="Roxo"></button>
+                            <button class="color-swatch" type="button" data-color="#ffb44d" aria-label="Laranja"></button>
+                            <button class="color-swatch dark" type="button" data-color="#1a2220" aria-label="Preto"></button>
+                        </fieldset>
+                        <a class="button button-primary" href="#acesso-antecipado">Quero meu cartão <span>↗</span></a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section security-section" id="seguranca">
+                <div class="container">
+                    <div class="security-layout">
+                        <div class="security-copy reveal">
+                            <div class="eyebrow"><span></span> Segurança desde a primeira linha</div>
+                            <h2>Proteção que trabalha.<br>Para você não precisar.</h2>
+                            <p>Monitoramento, camadas de autenticação e privacidade integrada protegem sua jornada sem complicar sua experiência.</p>
+                            <div class="security-grid">
+                                <div><span>◈</span><h3>Dados criptografados</h3><p>Proteção em trânsito e em repouso.</p></div>
+                                <div><span>◎</span><h3>Monitoramento inteligente</h3><p>Análise contínua de comportamentos.</p></div>
+                                <div><span>✓</span><h3>Controle em tempo real</h3><p>Bloqueio e alertas direto no painel.</p></div>
+                                <div><span>⌁</span><h3>Atendimento humano</h3><p>Ajuda especializada quando precisa.</p></div>
+                            </div>
+                        </div>
+                        <div class="shield-visual reveal" aria-hidden="true">
+                            <div class="shield-ring ring-one"></div>
+                            <div class="shield-ring ring-two"></div>
+                            <div class="shield-core">
+                                <span>✓</span><strong>Sistema protegido</strong><small>Monitoramento 24/7</small>
+                            </div>
+                            <span class="security-node node-one">256-bit</span>
+                            <span class="security-node node-two">2FA</span>
+                            <span class="security-node node-three">LGPD</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section faq-section" id="duvidas">
+                <div class="container faq-layout">
+                    <div class="section-heading reveal">
+                        <div class="eyebrow"><span></span> Antes do lançamento</div>
+                        <h2>Perguntas frequentes.</h2>
+                        <p>Informações importantes para você conhecer a proposta FintechGuard.</p>
+                        <a href="/contato">Ainda tem dúvidas? Fale conosco ↗</a>
+                    </div>
+                    <div class="faq-list reveal">
+                        <details open>
+                            <summary>Quando o FintechGuard estará disponível?</summary>
+                            <p>Estamos concluindo a fase de testes. Quem entrar na lista de acesso antecipado receberá prioridade no convite.</p>
+                        </details>
+                        <details>
+                            <summary>Existe custo para participar do acesso antecipado?</summary>
+                            <p>Não. O cadastro na lista é gratuito e não cria qualquer obrigação financeira.</p>
+                        </details>
+                        <details>
+                            <summary>Como meus dados serão protegidos?</summary>
+                            <p>Usamos apenas os dados necessários para o convite. Seu e-mail não é compartilhado com terceiros.</p>
+                        </details>
+                        <details>
+                            <summary>Posso cancelar o cadastro?</summary>
+                            <p>Sim. Você poderá solicitar a remoção dos seus dados pelo canal de contato a qualquer momento.</p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <section class="launch-section" id="acesso-antecipado">
+                <div class="launch-orbit" aria-hidden="true"></div>
+                <div class="container launch-card reveal">
+                    <span class="launch-badge">ACESSO ANTECIPADO</span>
+                    <h2>Seja um dos primeiros.</h2>
+                    <p>Entre para a lista e receba seu convite para conhecer uma nova forma de cuidar do dinheiro.</p>
+                    <form class="launch-form" id="launch-form">
+                        <label class="sr-only" for="launch-name">Seu nome</label>
+                        <input id="launch-name" name="name" type="text" placeholder="Seu nome" autocomplete="name" maxlength="100" required>
+                        <label class="sr-only" for="launch-email">Seu melhor e-mail</label>
+                        <input id="launch-email" name="email" type="email" placeholder="Seu melhor e-mail" autocomplete="email" maxlength="254" required>
+                        <button class="button button-primary" type="submit">Entrar na lista <span>↗</span></button>
+                    </form>
+                    <p class="form-note"><span>✓</span> Sem spam. Apenas novidades importantes sobre o lançamento.</p>
+                    <p class="form-status" id="launch-status" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container footer-main">
+                <div class="footer-brand">
+                    <a class="brand" href="/"><span class="brand-mark"><span></span><span></span></span><span>{{ settings.brand_name }}</span></a>
+                    <p>Uma nova forma de enxergar, proteger e movimentar o seu dinheiro.</p>
+                </div>
+                <div class="footer-column"><strong>Produto</strong><a href="#solucoes">Soluções</a><a href="#produto">Plataforma</a><a href="#cartoes">Cartões</a></div>
+                <div class="footer-column"><strong>Empresa</strong><a href="/sobre">Sobre nós</a><a href="/contato">Contato</a><a href="/seguranca">Segurança</a></div>
+                <div class="footer-column"><strong>Legal</strong><a href="/privacidade">Privacidade</a><a href="/seguranca">Termos de uso</a><a href="/docs">Documentação</a></div>
             </div>
-
-        </section>
-
-        <section class="features" aria-label="Diferenciais">
-
-            <div class="feature">
-                <span class="feature-icon" aria-hidden="true">✦</span>
-                <span>Atendimento inteligente</span>
+            <div class="container footer-bottom">
+                <span>© <span id="current-year"></span> {{ settings.brand_name }}. Todos os direitos reservados.</span>
+                <span class="system-status"><i></i> Todos os sistemas operacionais</span>
             </div>
-
-            <div class="feature">
-                <span class="feature-icon" aria-hidden="true">⌑</span>
-                <span>Segurança em primeiro lugar</span>
-            </div>
-
-            <div class="feature">
-                <span class="feature-icon" aria-hidden="true">✓</span>
-                <span>Transparência nas informações</span>
-            </div>
-
-        </section>
-
-        <section class="login-callout">
-
-            <div>
-                <h2>Precisa acessar sua conta?</h2>
-
-                <p>
-                    Entre na sua área segura para consultar seus serviços.
-                </p>
-            </div>
-
-            <a href="/login" class="callout-button">
-                Acessar minha conta →
-            </a>
-
-        </section>
-
-    </main>
-
-    <footer class="site-footer">
-        <p>
-            © <span id="current-year"></span>
-            {{ settings.brand_name }}.
-            Projeto acadêmico. Serviços ilustrativos.
-        </p>
-    </footer>
-
-    <noscript>
-        <p class="noscript-message">
-            Para utilizar o atendimento virtual, habilite o JavaScript
-            no seu navegador.
-        </p>
-    </noscript>
-
+        </footer>
+    </div>
 </body>
 </html>
